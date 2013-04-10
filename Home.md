@@ -2,6 +2,10 @@ Many years ago, a co-worker of mine at Be posted an interesting bit of sample co
 
 http://www.haiku-os.org/legacy-docs/benewsletter/Issue3-51.html#Engineering3-51-2
 
+And source code is here:
+
+http://www.filewatcher.com/m/Whack.zip.22992-0.html
+
 The app allowed entering formulas to display various patterns on the screen.  The clever bit was that the app would copy the formula entered into the GUI into a file, invoke the system compiler, then load the resulting binary as an add-on. I've attempted to re-create the application an FPGA.
 
 The compiler inputs a formula and converts it to simple microcode. Each microinstruction describes two source registers, and operation, a destination register, and an optional immediate parameter.  There are no control flow or memory access instructions.  The pixel processor itself consists of 8 scratch pad registers and 3 special purpose registers which represent the x and y coordinates of the pixel and 'f', which is the current frame number.
