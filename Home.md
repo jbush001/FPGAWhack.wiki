@@ -8,11 +8,9 @@ http://www.filewatcher.com/m/Whack.zip.22992-0.html
 
 The app allowed entering formulas to display various patterns on the screen.  The clever bit was that the app would copy the formula entered into the GUI into a file, invoke the system compiler, then load the resulting binary as an add-on. I've attempted to re-create the application an FPGA.
 
-The compiler inputs a formula and converts it to simple microcode. Each microinstruction describes two source registers, and operation, a destination register, and an optional immediate parameter.  There are no control flow or memory access instructions.  The pixel processor itself consists of 8 scratch pad registers and 3 special purpose registers which represent the x and y coordinates of the pixel and 'f', which is the current frame number.
+The compiler converts a C expression into simple microcode, which specifies   an operation, two source registers, a destination register, and an optional immediate parameter. The pixel processor has 8 scratchpad registers and 3 special purpose registers which represent the screen coordinates x and y, as well as an incrementing frame number f.  The processor does not do any memory accesses or control flow, so it is relatively simple.
 
-The dot clock for a VGA monitor runs at 25 Mhz.  The main input clock for this board runs at 50Mhz (and Fmax for this design is a little faster than that).  This results in a dilemma: 2 cycles isn't enough to do anything interesting.
-
-The solution is parallel processing.  This design processes 8 pixels at a time.  When these are complete, they are dumped into a FIFO and shifted out a pixel at a time.  This means we can execute 16 microinstructions per pixel.
+The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are dumped into a FIFO which feeds them into the R2R DAC, and the processor starts processing the next batch of pixels.  This means we can execute up to 16 microinstructions for each pixel.
 
 Colorbars:
 
