@@ -10,6 +10,8 @@ The app allowed entering formulas to display various patterns on the screen.  Th
 
 The compiler converts a C expression into simple microcode, which specifies   an operation, two source registers, a destination register, and an optional immediate parameter. The pixel processor has 8 scratchpad registers and 3 special purpose registers which represent the screen coordinates x and y, as well as an incrementing frame number f.  The processor does not do any memory accesses or control flow, so it is relatively simple.
 
+The compiler accepts basic C style expressions, including the operators +, -, *, >>, <<, &, |, ^.  The result of the expression is treated as a 24 bit backed RGB color value.
+
 The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are dumped into a FIFO which feeds them into the R2R DAC, and the processor starts processing the next batch of pixels.  This means we can execute up to 16 microinstructions for each pixel.
 
 Colorbars:
