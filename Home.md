@@ -14,11 +14,13 @@ The compiler accepts basic C style expressions, including the operators +, -, *,
 
 The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are dumped into a FIFO which feeds them into the R2R DAC, and the processor starts processing the next batch of pixels.  This means we can execute up to 16 microinstructions for each pixel.
 
-Colorbars:
+Colorbars 
 
 (((x >> 6) & 1) * 0xff) | (((x >> 7) & 1) * 0xff00) | (((x >> 8) & 1) * 0xff0000)
 
 ![colorbars](wiki/colorbars.JPG)
+
+_note I have an off-by-one bug which results in a single pixel green line on the left.  I'm starting to shift out pixels one cycle late_
 
 A grid:
 
