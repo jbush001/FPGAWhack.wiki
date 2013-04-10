@@ -14,13 +14,13 @@ Colorbars:
 
 (((x >> 6) & 1) * 0xff) | (((x >> 7) & 1) * 0xff00) | (((x >> 8) & 1) * 0xff0000)
 
-![grid](colorbars.JPG)
+![colorbars](colorbars.JPG)
 
 A grid:
 
 (((x >> 4) & 1) ^ ((y >> 4) & 1)) * 0xffffffff
 
-![grid](checkerboard.jpeg)
+![checkerboard](checkerboard.jpeg)
 
 An interesting pattern from the original article:
 
