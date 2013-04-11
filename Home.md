@@ -40,7 +40,7 @@ _note I have an off-by-one bug which results in a single pixel green line on the
 
 ((x - y) > 0) * 0xffffff
 
-![grid](wiki/grid.JPG)
+![halfplane](wiki/halfplane.JPG)
 
 ### An interesting pattern from the original article:
 
