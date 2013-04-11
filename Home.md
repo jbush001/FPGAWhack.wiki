@@ -11,7 +11,7 @@ The app allowed entering formulas to display various patterns on the screen.  Th
 The compiler converts a C expression into simple microcode.  Each microinstruction contains the following fields:
 <pre>
 +--------------+---------+---------+---------+------+------------------------+
-| operation(4) | dest(4) | srca(4) | srcb(4) | c (1)|   constant value (32)  |
+| operation(4) | dest(4) | srca(4) | srcb(4) | c(1) |   constant value (32)  |
 +--------------+---------+---------+---------+------+------------------------+
 </pre>
 
@@ -41,7 +41,7 @@ The pixel processor has 8 scratchpad registers (r0-r7) and 3 special purpose reg
 
 The compiler accepts basic C style expressions, including the operators +, -, *, >>, <<, &, |, ^, >, >=, <, <=, ==, !=. It can also use parenthesis to denote precedence. The result of the expression is treated as a 24 bit packed RGB color value.
 
-This system does not use a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means it must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are copied in parallel into a FIFO, and the processor starts processing the next batch of pixels. The FIFO feeds pixels to the R2R DAC every other cycle. This means we execute 16 microinstructions for each pixel. The pixel processor just executes 16 instructions from microcode memory in a repeating loop; the compiler pads the program out with NOPs.
+This system does not use a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means it must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are copied in parallel into a FIFO, and the processor starts processing the next batch of pixels. The FIFO feeds a pixel to the R2R DAC every other cycle. This means it will execute 16 microinstructions pixel pixel (the pixel processor just executes 16 instructions from microcode memory in a repeating loop and doesn't have a notion of program length; the compiler pads the program out with NOPs).
 
 ## Example test images
 
