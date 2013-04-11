@@ -36,6 +36,12 @@ _note I have an off-by-one bug which results in a single pixel green line on the
 
 ![grid](wiki/grid.JPG)
 
+### Half plane:
+
+((x - y) > 0) * 0xffffff
+
+![grid](wiki/grid.JPG)
+
 ### An interesting pattern from the original article:
 
 (((x+y)^0^x)+f)
