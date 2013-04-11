@@ -6,13 +6,42 @@ And source code is here:
 
 http://www.filewatcher.com/m/Whack.zip.22992-0.html
 
-The app allowed entering formulas to display various patterns on the screen.  The clever bit was that the app would copy the formula entered into the GUI into a file, invoke the system compiler, then load the resulting binary as an add-on. I've attempted to re-create the application an FPGA.
+The app allowed entering formulas to display various patterns on the screen.  The clever bit was that the app would copy the formula entered into the GUI into a file, invoke the system compiler, then load the resulting binary as a shared library. I've attempted to re-create the application an FPGA.
 
-The compiler converts a C expression into simple microcode, which specifies   an operation, two source registers, a destination register, and an optional immediate parameter. The pixel processor has 8 scratchpad registers and 3 special purpose registers which represent the screen coordinates x and y, as well as an incrementing frame number f.  The processor does not do any memory accesses or control flow, so it is relatively simple.
+The compiler converts a C expression into simple microcode.  Each microinstruction contains the following fields:
+<pre>
++--------------+---------+---------+---------+------+------------------------+
+| operation(4) | dest(4) | srca(4) | srcb(4) | c (1)|   constant value (32)  |
++--------------+---------+---------+---------+------+------------------------+
+</pre>
 
-The compiler accepts basic C style expressions, including the operators +, -, *, >>, <<, &, |, ^.  The result of the expression is treated as a 24 bit backed RGB color value.
+* **operation** Which arithmetic operation to perform, one of:
+  - add
+  - sub
+  - mul
+  - and
+  - or
+  - xor
+  - greater
+  - greater/equal
+  - less
+  - less/equal
+  - equal
+  - not equal
+* **dest** Destination register to store result
+* **srca** first source operand register
+* **srcb** second source operand register
+* **c** If true, the second operand will use the constant value instead of a register value
+* **constant value** If c is set, use this as the second operand.
 
-This system does not use a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means we must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are dumped into a FIFO (which feeds them into the R2R DAC), and the processor starts processing the next batch of pixels.  This means we can execute up to 16 microinstructions for each pixel.
+A microinstruction that is all zeroes is no operation (it actually corresponds to and r0, r0, r0, which has no
+effect).
+
+The pixel processor has 8 scratchpad registers (r0-r7) and 3 special purpose registers (r8-r10) which represent the screen coordinates x and y, as well as an incrementing frame number f.  Any result stored into r11 will be latched and displayed on the screen when the microprogram is finished. The processor does not do any memory accesses or control flow.
+
+The compiler accepts basic C style expressions, including the operators +, -, *, >>, <<, &, |, ^, >, >=, <, <=, ==, !=. It can also use parenthesis to denote precedence. The result of the expression is treated as a 24 bit packed RGB color value.
+
+This system does not use a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means it must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are copied in parallel into a FIFO, and the processor starts processing the next batch of pixels. The FIFO feeds pixels to the R2R DAC every other cycle. This means we execute 16 microinstructions for each pixel. The pixel processor just executes 16 instructions from microcode memory in a repeating loop; the compiler pads the program out with NOPs.
 
 ## Example test images
 
