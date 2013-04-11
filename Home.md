@@ -12,9 +12,11 @@ The compiler converts a C expression into simple microcode, which specifies   an
 
 The compiler accepts basic C style expressions, including the operators +, -, *, >>, <<, &, |, ^.  The result of the expression is treated as a 24 bit backed RGB color value.
 
-The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are dumped into a FIFO which feeds them into the R2R DAC, and the processor starts processing the next batch of pixels.  This means we can execute up to 16 microinstructions for each pixel.
+This system does not use a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means we must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are dumped into a FIFO (which feeds them into the R2R DAC), and the processor starts processing the next batch of pixels.  This means we can execute up to 16 microinstructions for each pixel.
 
-Colorbars 
+## Example test images
+
+### Colorbars 
 
 (((x >> 6) & 1) * 0xff) | (((x >> 7) & 1) * 0xff00) | (((x >> 8) & 1) * 0xff0000)
 
@@ -22,13 +24,19 @@ Colorbars
 
 _note I have an off-by-one bug which results in a single pixel green line on the left.  I'm starting to shift out pixels one cycle late_
 
-A grid:
+### Checkerboard:
 
-(((x >> 4) & 1) ^ ((y >> 4) & 1)) * 0xffffffff
+(((x >> 4) & 1) ^ ((y >> 4) & 1)) * 0xffffff
 
 ![checkerboard](wiki/checkerboard.jpeg)
 
-An interesting pattern from the original article:
+### Grid:
+
+(((x & 0x1f) == 0) | ((y & 0x1f) == 0)) * 0xffffff
+
+![grid](wiki/grid.JPG)
+
+### An interesting pattern from the original article:
 
 (((x+y)^0^x)+f)
 
