@@ -37,7 +37,7 @@ The compiler converts a C expression into a simple instruction set.  Each instru
 An instruction that is all zeroes is no operation (it actually corresponds to and r0, r0, r0, which has no
 effect).
 
-The pixel processor has 4 scratchpad registers (r0-r3) and 4 special purpose registers (r4-r7) which represent the screen coordinates x and y, an incrementing frame number f, and storage for the result.  Any result stored into r11 will be latched and displayed on the screen when the program is finished. The processor does not do any memory accesses or control flow.
+The pixel processor has 4 scratchpad registers (r0-r3) and 4 special purpose registers (r4-r7) which represent the screen coordinates x and y, an incrementing frame number f, and storage for the result.  Any result stored into r7 will be latched and displayed on the screen when the program is finished. The processor does not do any memory accesses or control flow.
 
 The compiler accepts basic C style expressions, including the operators +, -, *, >>, <<, &, |, ^, >, >=, <, <=, ==, !=. It can also use parenthesis to denote precedence. The result of the expression is treated as a 24 bit packed RGB color value.
 
