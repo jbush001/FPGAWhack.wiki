@@ -8,11 +8,11 @@ http://www.filewatcher.com/m/Whack.zip.22992-0.html
 
 The app allowed entering formulas to display various patterns on the screen.  The clever bit was that the app would copy the formula entered into the GUI into a file, invoke the system compiler, then load the resulting binary as a shared library. I've attempted to re-create the application an FPGA.
 
-The compiler converts a C expression into simple microcode.  Each microinstruction contains the following fields:
+The compiler converts a C expression into a simple instruction set.  Each instruction contains the following fields:
 <pre>
-+--------------+---------+---------+---------+------+------------------------+
-| operation(4) | dest(4) | srca(4) | srcb(4) | c(1) |   constant value (32)  |
-+--------------+---------+---------+---------+------+------------------------+
++---------+---------+---------+--------------+------+------------------------+
+| dest(3) | srca(3) | srcb(3) | operation(4) | c(1) |   constant value (32)  |
++---------+---------+---------+--------------+------+------------------------+
 </pre>
 
 * **operation** Which arithmetic operation to perform, one of:
@@ -34,14 +34,14 @@ The compiler converts a C expression into simple microcode.  Each microinstructi
 * **c** If true, the second operand will use the constant value instead of a register value
 * **constant value** If c is set, use this as the second operand.
 
-A microinstruction that is all zeroes is no operation (it actually corresponds to and r0, r0, r0, which has no
+An instruction that is all zeroes is no operation (it actually corresponds to and r0, r0, r0, which has no
 effect).
 
-The pixel processor has 8 scratchpad registers (r0-r7) and 3 special purpose registers (r8-r10) which represent the screen coordinates x and y, as well as an incrementing frame number f.  Any result stored into r11 will be latched and displayed on the screen when the microprogram is finished. The processor does not do any memory accesses or control flow.
+The pixel processor has 4 scratchpad registers (r0-r3) and 4 special purpose registers (r4-r7) which represent the screen coordinates x and y, an incrementing frame number f, and storage for the result.  Any result stored into r11 will be latched and displayed on the screen when the program is finished. The processor does not do any memory accesses or control flow.
 
 The compiler accepts basic C style expressions, including the operators +, -, *, >>, <<, &, |, ^, >, >=, <, <=, ==, !=. It can also use parenthesis to denote precedence. The result of the expression is treated as a 24 bit packed RGB color value.
 
-This system does not use a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means it must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are copied in parallel into a FIFO, and the processor starts processing the next batch of pixels. The FIFO feeds a pixel to the R2R DAC every other cycle. This means it will execute 16 microinstructions pixel pixel (the pixel processor just executes 16 instructions from microcode memory in a repeating loop and doesn't have a notion of program length; the compiler pads the program out with NOPs).
+This system does not use a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means it must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are copied in parallel into a FIFO, and the processor starts processing the next batch of pixels. The FIFO feeds a pixel to the R2R DAC every other cycle. This means it will execute 16 instructions pixel pixel (the pixel processor just executes 16 instructions from program memory in a repeating loop and doesn't have a notion of program length; the compiler pads the program out with NOPs).
 
 ## Example test images
 
