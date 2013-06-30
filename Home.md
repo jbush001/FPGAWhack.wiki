@@ -1,6 +1,6 @@
 Many years ago, a co-worker of mine at Be posted an interesting bit of sample code called Whack.  The original article is here:
 
-[Issue3-51.html](https://github.com/jbush001/FPGAWhack/wiki/Issue3-51.html#Engineering3-51-2)
+[Issue3-51.html](http://www.haiku-os.org/legacy-docs/benewsletter/Issue3-51.html#Engineering3-51-2)
 
 And source code is here:
 
