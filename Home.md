@@ -1,10 +1,10 @@
 Many years ago, a co-worker of mine at Be posted an interesting bit of sample code called Whack.  The original article is here:
 
-[Issue3-51.html](Issue3-51.html#Engineering3-51-2)
+[Issue3-51.html](https://github.com/jbush001/FPGAWhack/wiki/Issue3-51.html#Engineering3-51-2)
 
 And source code is here:
 
-[Whack.zip](Whack.zip)
+[Whack.zip](https://github.com/jbush001/FPGAWhack/wiki/Whack.zip)
 
 The app allowed entering formulas to display various patterns on the screen.  The clever bit was that the app would copy the formula entered into the GUI into a file, invoke the system compiler, then load the resulting binary as a shared library. I've attempted to re-create the application an FPGA.
 
