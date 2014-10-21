@@ -10,12 +10,12 @@ The app allowed the user to enter a formula that would compute the color value p
 
 The compiler converts a C expression into a set of instructions, each containing the following fields:
 <pre>
-+---------+---------+---------+--------------+------+-------------+
-| dest(3) | srca(3) | srcb(3) | operation(4) | c(1) |   imm (32)  |
-+---------+---------+---------+--------------+------+-------------+
++---------+---------+---------+----------+------+-------------+
+| dest(3) | srca(3) | srcb(3) |   op (4) | c(1) |   imm (32)  |
++---------+---------+---------+----------+------+-------------+
 </pre>
 
-* **operation** Which arithmetic operation to perform, one of:
+* **op** Which arithmetic operation to perform, one of:
   - add
   - sub
   - mul
