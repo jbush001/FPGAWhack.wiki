@@ -6,9 +6,9 @@ And source code is here:
 
 [Whack.zip](https://github.com/jbush001/FPGAWhack/wiki/Whack.zip)
 
-The app allowed the user to enter a formula that would compute the color value per pixel to display patterns on the screen.  The clever bit was that the app would copy the formula entered into the GUI into a file, invoke the system compiler, then dynamically load the resulting binary as a shared library. I've attempted to re-create the application an FPGA.
+The app allowed the user to enter a formula that would compute the color value per pixel to display patterns on the screen. I've attempted to re-create the application on FPGA.
 
-The compiler converts a C expression into a set of instructions, each containing the following fields:
+The compiler reads a C expression and outputs instructions with the following format:
 <pre>
 +---------+---------+---------+----------+------+-------------+
 | dest(3) | srca(3) | srcb(3) |   op (4) | c(1) |   imm (32)  |
@@ -34,14 +34,13 @@ The compiler converts a C expression into a set of instructions, each containing
 * **c** If true, the second operand will use the constant value instead of a register value
 * **imm** If c is set, use this constant value as the second operand.
 
-An instruction that is all zeroes is no operation (it actually corresponds to and r0, r0, r0, which has no
-effect).
+An instruction that is all zeroes is no operation (it actually corresponds to and r0, r0, r0, which has no effect).
 
-The pixel processor has 4 scratchpad registers (0-3) and 4 special purpose registers (4-7) which represent the screen coordinates x and y, an incrementing frame number f, and storage for the result.  Any result stored into r7 will be latched and displayed on the screen when the program is finished. The processor does not do any memory accesses or control flow.
+A pixel processor has 4 scratchpad registers (0-3) and 4 special purpose registers (4-7) which represent the screen coordinates x and y, an incrementing frame number f, and storage for the result.  Any result stored into r7 will be latched and displayed on the screen when the program is finished. The processor does not do any memory accesses or control flow.
 
 The compiler accepts basic C style expressions. The result of the expression is treated as a 24 bit packed RGB color value.
 
-This system does not use a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means it must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are copied in parallel into a FIFO, and the processor starts processing the next batch of pixels. The FIFO feeds a pixel to the VGA R2R DAC every other cycle. This means it will execute 16 instructions per pixel (the pixel processor just executes 16 instructions from program memory in a repeating loop and doesn't have a notion of program length; the compiler pads the program out with NOPs).
+This system does not have a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means it must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are copied in parallel into a FIFO, and the processor starts processing the next batch of pixels. The FIFO feeds a pixel to the VGA R2R DAC every other cycle. This means it will execute 16 instructions per pixel (the pixel processor just executes 16 instructions from program memory in a repeating loop and doesn't have a notion of program length; the compiler pads the program out with NOPs).
 
 ## Example test images
 
