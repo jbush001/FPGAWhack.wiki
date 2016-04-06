@@ -16,18 +16,24 @@ The compiler reads a C expression and outputs instructions with the following fo
 </pre>
 
 * **op** Which arithmetic operation to perform, one of:
-  - add
-  - sub
-  - mul
-  - and
-  - or
-  - xor
-  - greater
-  - greater/equal
-  - less
-  - less/equal
-  - equal
-  - not equal
+
+   | opcode | operation |
+   +----+-----+
+   | 0  | or  |
+   | 1  | xor |
+   | 2  | and | 
+   | 3  | equal |
+   | 4  | not equal |
+   | 5  | greater |
+   | 6  | less than |
+   | 7  | greater or equal |
+   | 8  | less than or equal |
+   | 9  | shift left |
+   | 10 | shift right |
+   | 11 | add |
+   | 12 | subtract |
+   | 13 | multiply |
+
 * **dest** Destination register to store result
 * **srca** first source operand register
 * **srcb** second source operand register
@@ -46,30 +52,89 @@ This system does not have a framebuffer and computes the pixel values on the fly
 
 ### Colorbars 
 
+```c
 (((x >> 6) & 1) * 0xff) | (((x >> 7) & 1) * 0xff00) | (((x >> 8) & 1) * 0xff0000)
+```
+
+```asm
+shr r0, r4, #6
+and r0, r0, #1
+mul r0, r0, #255
+shr r1, r4, #7
+and r1, r1, #1
+mul r1, r1, #65280
+or r0, r0, r1
+shr r1, r4, #8
+and r1, r1, #1
+mul r1, r1, #16711680
+or r0, r0, r1
+and r7, r0, r0
+```
 
 ![colorbars](wiki/colorbars.JPG)
 
 ### Checkerboard:
 
+```c
 (((x >> 4) & 1) ^ ((y >> 4) & 1)) * 0xffffff
+```
+
+```asm
+shr r0, r4, #4
+and r0, r0, #1
+shr r1, r5, #4
+and r1, r1, #1
+xor r0, r0, r1
+mul r0, r0, #16777215
+and r7, r0, r0
+```
 
 ![checkerboard](wiki/checkerboard.jpeg)
 
 ### Grid:
 
+```c
 (((x & 0x1f) == 0) | ((y & 0x1f) == 0)) * 0xffffff
+```
+
+```asm
+and r0, r4, #31
+eq r0, r0, #0
+and r1, r5, #31
+eq r1, r1, #0
+or r0, r0, r1
+mul r0, r0, #16777215
+and r7, r0, r0
+```
 
 ![grid](wiki/grid.JPG)
 
 ### Half plane:
 
+```c
 ((x - y) > 0) * 0xffffff
+```
+
+```asm
+sub r0, r4, r5
+gt r0, r0, #0
+mul r0, r0, #16777215
+and r7, r0, r0
+```
 
 ![halfplane](wiki/halfplane.JPG)
 
 ### An interesting pattern from the original article:
 
-(((x+y)^0^x)+f)
+```c
+(((x+y)^x)+f)
+```
+
+```asm
+add r0, r4, r5
+xor r0, r0, r4
+add r0, r0, r6
+and r7, r0, r0
+```
 
 http://www.youtube.com/watch?v=1tVbqoH7bzc&feature=youtu.be
