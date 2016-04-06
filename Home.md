@@ -17,22 +17,22 @@ The compiler reads a C expression and outputs instructions with the following fo
 
 * **op** Which arithmetic operation to perform, one of:
 
-   | opcode | operation |
-   +----+-----+
-   | 0  | or  |
-   | 1  | xor |
-   | 2  | and | 
-   | 3  | equal |
-   | 4  | not equal |
-   | 5  | greater |
-   | 6  | less than |
-   | 7  | greater or equal |
-   | 8  | less than or equal |
-   | 9  | shift left |
-   | 10 | shift right |
-   | 11 | add |
-   | 12 | subtract |
-   | 13 | multiply |
+    | opcode | operation |
+    | ---- | ---- |
+    | 0  | or  |
+    | 1  | xor |
+    | 2  | and | 
+    | 3  | equal |
+    | 4  | not equal |
+    | 5  | greater |
+    | 6  | less than |
+    | 7  | greater or equal |
+    | 8  | less than or equal |
+    | 9  | shift left |
+    | 10 | shift right |
+    | 11 | add |
+    | 12 | subtract |
+    | 13 | multiply |
 
 * **dest** Destination register to store result
 * **srca** first source operand register
