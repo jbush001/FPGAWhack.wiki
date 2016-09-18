@@ -86,7 +86,7 @@ or r0, r0, r1
 and r7, r0, r0
 ```
 
-Image:
+Image:    
 ![colorbars](wiki/colorbars.JPG)
 
 ### Checkerboard:
@@ -107,7 +107,7 @@ mul r0, r0, #16777215
 and r7, r0, r0
 ```
 
-Image:
+Image:    
 ![checkerboard](wiki/checkerboard.jpeg)
 
 ### Grid:
@@ -128,7 +128,7 @@ mul r0, r0, #16777215
 and r7, r0, r0
 ```
 
-Image:
+Image:    
 ![grid](wiki/grid.JPG)
 
 ### Half plane:
@@ -146,7 +146,7 @@ mul r0, r0, #16777215
 and r7, r0, r0
 ```
 
-Image:
+Image:    
 ![halfplane](wiki/halfplane.JPG)
 
 ### An interesting pattern from the original article:
@@ -164,5 +164,5 @@ add r0, r0, r6
 and r7, r0, r0
 ```
 
-Image:
+Image:    
 http://www.youtube.com/watch?v=1tVbqoH7bzc&feature=youtu.be
