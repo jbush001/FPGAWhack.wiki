@@ -1,4 +1,4 @@
-Many years ago, a co-worker of mine at Be posted an interesting bit of sample code called Whack.  The original article is here:
+Years ago, a co-worker of mine at Be posted an interesting bit of sample code called Whack.  The original article is here:
 
 [Issue3-51.html](http://www.haiku-os.org/legacy-docs/benewsletter/Issue3-51.html#Engineering3-51-2)
 
@@ -40,13 +40,26 @@ The compiler reads a C expression and outputs instructions with the following fo
 * **c** If true, the second operand will use the constant value instead of a register value
 * **imm** If c is set, use this constant value as the second operand.
 
-An instruction that is all zeroes is no operation (it actually corresponds to and r0, r0, r0, which has no effect).
+An instruction that is all zeroes is no operation (it corresponds to 'and r0, r0, r0', which has no effect).
 
-A pixel processor has 4 scratchpad registers (0-3) and 4 special purpose registers (4-7) which represent the screen coordinates x and y, an incrementing frame number f, and storage for the result.  Any result stored into r7 will be latched and displayed on the screen when the program is finished. The processor does not do any memory accesses or control flow.
+A pixel processor has 8 registers:
 
-The compiler accepts basic C style expressions. The result of the expression is treated as a 24 bit packed RGB color value.
+| index | usage |
+| ---- | ---- |
+| 0 | general purpose scratchpad |
+| 1 | general purpose scratchpad |
+| 2 | general purpose scratchpad |
+| 3 | general purpose scratchpad |
+| 4 | current x position of pixel (read only) |
+| 5 | current y position of pixel (read only) |
+| 6 | frame number (read only) |
+| 7 | color value (write only) |
 
-This system does not have a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the dot clock of the monitor is 25 Mhz, which means it must generate a pixel every other cycle.  Two cycles aren't enough to do anything really interesting.  The solution is to process eight pixels in parallel.  When a batch of pixels are finished processing, they are copied in parallel into a FIFO, and the processor starts processing the next batch of pixels. The FIFO feeds a pixel to the VGA R2R DAC every other cycle. This means it will execute 16 instructions per pixel (the pixel processor just executes 16 instructions from program memory in a repeating loop and doesn't have a notion of program length; the compiler pads the program out with NOPs).
+The hardware latches values written to r7 and displays them on the screen when the program is finished. The processor does support memory accesses or control flow.
+
+The compiler accepts C style expressions. The result of the expression is treated as a 24 bit packed RGB color value.
+
+This system does not have a framebuffer and computes the pixel values on the fly. The FPGA runs at 50 Mhz, but the output VGA clock is 25 Mhz, which means it must generate a pixel every other cycle. Two cycles aren't enough to do anything interesting. The solution is to process eight pixels in parallel. When it finishes computing colors for a batch of pixels, it copies them in parallel into a FIFO, and starts processing the next batch of pixels. The FIFO feeds a pixel to the VGA R2R DAC every other cycle. This means it will execute 16 instructions per pixel. The pixel processor executes 16 instructions from program memory in a repeating loop and doesn't have a notion of program length; the compiler pads the program out with NOPs.
 
 ## Example test images
 
