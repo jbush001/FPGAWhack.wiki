@@ -65,10 +65,12 @@ This system does not have a framebuffer and computes the pixel values on the fly
 
 ### Colorbars 
 
+Input Expression:
 ```c
 (((x >> 6) & 1) * 0xff) | (((x >> 7) & 1) * 0xff00) | (((x >> 8) & 1) * 0xff0000)
 ```
 
+Compiled Code:
 ```asm
 shr r0, r4, #6
 and r0, r0, #1
@@ -84,14 +86,17 @@ or r0, r0, r1
 and r7, r0, r0
 ```
 
+Image:
 ![colorbars](wiki/colorbars.JPG)
 
 ### Checkerboard:
 
+Input Expression:
 ```c
 (((x >> 4) & 1) ^ ((y >> 4) & 1)) * 0xffffff
 ```
 
+Compiled Code:
 ```asm
 shr r0, r4, #4
 and r0, r0, #1
@@ -102,14 +107,17 @@ mul r0, r0, #16777215
 and r7, r0, r0
 ```
 
+Image:
 ![checkerboard](wiki/checkerboard.jpeg)
 
 ### Grid:
 
+Input Expression:
 ```c
 (((x & 0x1f) == 0) | ((y & 0x1f) == 0)) * 0xffffff
 ```
 
+Compiled Code:
 ```asm
 and r0, r4, #31
 eq r0, r0, #0
@@ -120,14 +128,17 @@ mul r0, r0, #16777215
 and r7, r0, r0
 ```
 
+Image:
 ![grid](wiki/grid.JPG)
 
 ### Half plane:
 
+Input Expression:
 ```c
 ((x - y) > 0) * 0xffffff
 ```
 
+Compiled Code:
 ```asm
 sub r0, r4, r5
 gt r0, r0, #0
@@ -135,14 +146,17 @@ mul r0, r0, #16777215
 and r7, r0, r0
 ```
 
+Image:
 ![halfplane](wiki/halfplane.JPG)
 
 ### An interesting pattern from the original article:
 
+Input Expression:
 ```c
 (((x+y)^x)+f)
 ```
 
+Compiled Code:
 ```asm
 add r0, r4, r5
 xor r0, r0, r4
@@ -150,4 +164,5 @@ add r0, r0, r6
 and r7, r0, r0
 ```
 
+Image:
 http://www.youtube.com/watch?v=1tVbqoH7bzc&feature=youtu.be
